@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Color Prediction Tool</title>
+
+<style>
+body{
+  margin:0;
+  font-family: Arial, sans-serif;
+  background: linear-gradient(135deg,#ff512f,#dd2476);
+  color:white;
+  text-align:center;
+}
+.container{
+  padding:20px;
+}
+input,button{
+  width:90%;
+  padding:12px;
+  margin:10px 0;
+  border:none;
+  border-radius:8px;
+  font-size:16px;
+}
+button{
+  background:black;
+  color:white;
+}
+button:disabled{
+  background:#444;
+}
+.hidden{display:none;}
+.box{
+  background:rgba(0,0,0,0.4);
+  padding:15px;
+  border-radius:10px;
+  margin-top:15px;
+}
+.green{color:#00ff00;}
+.red{color:#ff3333;}
+.violet{color:#cc66ff;}
+.timer{
+  font-size:20px;
+  margin:10px 0;
+}
+.history{
+  text-align:left;
+  margin-top:10px;
+  font-size:14px;
+}
+.fade{
+  animation: fadeIn 0.5s ease-in-out;
+}
+@keyframes fadeIn{
+  from{opacity:0;}
+  to{opacity:1;}
+}
+</style>
+</head>
+
+<body>
+
+<!-- LOGIN PAGE -->
+<div class="container" id="loginPage">
+  <h2>🔐 Login</h2>
+  <input type="text" id="username" placeholder="Username">
+  <input type="password" id="password" placeholder="Password">
+  <button onclick="login()">LOGIN</button>
+  <p id="loginMsg"></p>
+</div>
+
+<!-- HOME PAGE -->
+<div class="container hidden" id="homePage">
+  <h2>🎯 Color Prediction</h2>
+
+  <div class="box">
+    <p id="period"></p>
+    <div class="timer">⏱ Time Left: <span id="time">60</span>s</div>
+
+    <button id="resultBtn" onclick="showResult()">SHOW NEXT RESULT</button>
+
+    <h3 id="result" class="fade"></h3>
+
+    <div class="history">
+      <b>Last Results:</b>
+      <ul id="historyList"></ul>
+    </div>
+  </div>
+
+  <button onclick="window.location.href='https://t.me/LZR_HUB'">
+    📲 JOIN TELEGRAM
+  </button>
+</div>
+
+<script>
+let lastPeriod = "";
+let resultShown = false;
+let timer = 60;
+let history = [];
+
+function login(){
+  let u = username.value;
+  let p = password.value;
+
+  if(u==="admin" && p==="1234"){
+    loginPage.classList.add("hidden");
+    homePage.classList.remove("hidden");
+    startTimer();
+    updatePeriod();
+  }else{
+    loginMsg.innerText="❌ Invalid Login";
+  }
+}
+
+function getPeriod(){
+  let d = new Date();
+  return d.getFullYear()+""+(d.getMonth()+1)+d.getDate()+d.getHours()+d.getMinutes();
+}
+
+function updatePeriod(){
+  let current = getPeriod();
+  if(current !== lastPeriod){
+    lastPeriod = current;
+    resultShown = false;
+    result.innerHTML="";
+    resultBtn.disabled = false;
+  }
+  period.innerText = "Period No: " + current;
+}
+
+function startTimer(){
+  setInterval(()=>{
+    timer--;
+    if(timer <= 0){
+      timer = 60;
+      updatePeriod();
+    }
+    time.innerText = timer;
+  },1000);
+}
+
+function showResult(){
+  updatePeriod();
+
+  if(resultShown){
+    result.innerHTML="<span style='color:yellow'>⏳ WAIT FOR NXT PERIOD MC</span>";
+    return;
+  }
+
+  let r = Math.random()*100;
+  let res="";
+
+  if(r < 45){
+    res="<span class='green'>🟢 GREEN</span>";
+  }else if(r < 90){
+    res="<span class='red'>🔴 RED</span>";
+  }else{
+    res="<span class='violet'>🟣 VIOLET</span>";
+  }
+
+  result.innerHTML="Next Result: "+res;
+  resultShown = true;
+  resultBtn.disabled = true;
+
+  history.unshift(res.replace(/<[^>]*>/g,""));
+  if(history.length > 5) history.pop();
+
+  historyList.innerHTML="";
+  history.forEach(h=>{
+    let li=document.createElement("li");
+    li.innerText=h;
+    historyList.appendChild(li);
+  });
+}
+</script>
+
+</body>
+</html>
